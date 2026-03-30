@@ -66,16 +66,17 @@ class ScenarioCreate(BaseModel):
 
 # Calculation Logic
 def calculate_campaign_metrics(inputs: CampaignInputs):
-    # Calculate clicks
-    clicks = int(inputs.audience_size * (inputs.ctr / 100))
+    # Step 1: Base Metrics (per campaign send)
+    clicks_per_send = inputs.audience_size * (inputs.ctr / 100)
+    conversions_per_send = clicks_per_send * (inputs.conversion_rate / 100)
+    revenue_per_send = conversions_per_send * inputs.aov
     
-    # Calculate conversions
-    conversions = int(clicks * (inputs.conversion_rate / 100))
+    # Step 2: Apply Frequency (total campaign impact)
+    total_clicks = int(clicks_per_send * inputs.frequency)
+    total_conversions = int(conversions_per_send * inputs.frequency)
+    total_revenue = revenue_per_send * inputs.frequency
     
-    # Calculate revenue
-    revenue = conversions * inputs.aov
-    
-    # Calculate cost based on channel
+    # Step 3: Cost (already correct)
     cost_per_message = {
         "Push": 0.02,
         "Email": 0.10,
@@ -83,21 +84,21 @@ def calculate_campaign_metrics(inputs: CampaignInputs):
     }
     cost = inputs.audience_size * cost_per_message.get(inputs.channel, 0.02) * inputs.frequency
     
-    # Calculate ROI
-    roi = ((revenue - cost) / cost * 100) if cost > 0 else 0
+    # Step 4: ROI (based on total values)
+    roi = ((total_revenue - cost) / cost * 100) if cost > 0 else 0
     
-    # Generate insights
-    insights = generate_insights(inputs, clicks, conversions, revenue, cost, roi)
+    # Generate insights using total values
+    insights = generate_insights(inputs, total_clicks, total_conversions, total_revenue, cost, roi)
     
     return CampaignOutputs(
-        clicks=clicks,
-        conversions=conversions,
-        revenue=round(revenue, 2),
+        clicks=total_clicks,
+        conversions=total_conversions,
+        revenue=round(total_revenue, 2),
         cost=round(cost, 2),
         roi=round(roi, 2)
     ), insights
 
-def generate_insights(inputs: CampaignInputs, clicks: int, conversions: int, revenue: float, cost: float, roi: float) -> List[CampaignInsight]:
+def generate_insights(inputs: CampaignInputs, total_clicks: int, total_conversions: int, total_revenue: float, cost: float, roi: float) -> List[CampaignInsight]:
     insights = []
     
     # Low Conversion Rate
@@ -124,9 +125,11 @@ def generate_insights(inputs: CampaignInputs, clicks: int, conversions: int, rev
             priority=3
         ))
     
-    # Revenue Opportunity
-    improved_cr_revenue = (clicks * ((inputs.conversion_rate + 0.5) / 100)) * inputs.aov
-    additional_revenue = improved_cr_revenue - revenue
+    # Revenue Opportunity (using total values)
+    clicks_per_send = inputs.audience_size * (inputs.ctr / 100)
+    improved_cr_conversions_per_send = clicks_per_send * ((inputs.conversion_rate + 0.5) / 100)
+    improved_cr_revenue = (improved_cr_conversions_per_send * inputs.aov) * inputs.frequency
+    additional_revenue = improved_cr_revenue - total_revenue
     if additional_revenue > 0:
         insights.append(CampaignInsight(
             type="success",
@@ -135,7 +138,7 @@ def generate_insights(inputs: CampaignInputs, clicks: int, conversions: int, rev
         ))
     
     # Cost Efficiency
-    if roi < 20 and cost > revenue * 0.5:
+    if roi < 20 and cost > total_revenue * 0.5:
         insights.append(CampaignInsight(
             type="warning",
             message="This campaign is cost-heavy with limited returns. Consider switching channels.",

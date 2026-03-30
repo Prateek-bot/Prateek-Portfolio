@@ -125,7 +125,7 @@ const ResultsPanel = ({ results, insights, inputs, loading, clientMode, scenario
     );
   }
 
-  // Calculate channel comparison
+  // Calculate channel comparison (using total values with frequency)
   const channels = ["Push", "Email", "SMS"];
   const channelCosts = {
     Push: 0.02,
@@ -134,16 +134,20 @@ const ResultsPanel = ({ results, insights, inputs, loading, clientMode, scenario
   };
 
   const channelComparison = channels.map((channel) => {
+    // Step 1: Base metrics per send
+    const clicks_per_send = inputs.audience_size * (inputs.ctr / 100);
+    const conversions_per_send = clicks_per_send * (inputs.conversion_rate / 100);
+    const revenue_per_send = conversions_per_send * inputs.aov;
+    
+    // Step 2: Apply frequency for totals
+    const total_revenue = revenue_per_send * inputs.frequency;
     const cost = inputs.audience_size * channelCosts[channel] * inputs.frequency;
-    const clicks = inputs.audience_size * (inputs.ctr / 100);
-    const conversions = clicks * (inputs.conversion_rate / 100);
-    const revenue = conversions * inputs.aov;
-    const roi = ((revenue - cost) / cost * 100);
+    const roi = ((total_revenue - cost) / cost * 100);
     
     return {
       channel,
       cost: Math.round(cost),
-      revenue: Math.round(revenue),
+      revenue: Math.round(total_revenue),
       roi: Math.round(roi * 10) / 10,
     };
   });
@@ -158,15 +162,17 @@ const ResultsPanel = ({ results, insights, inputs, loading, clientMode, scenario
     { name: "Revenue", value: results.revenue, percentage: null },
   ];
 
-  // Revenue projection
-  const monthlyRevenue = results.revenue * inputs.frequency * 4;
+  // Revenue projection (using total revenue which already includes frequency)
+  // results.revenue is already total_revenue (per week with frequency applied)
+  const weeklyRevenue = results.revenue;
+  const monthlyRevenue = weeklyRevenue * 4;
   const quarterlyRevenue = monthlyRevenue * 3;
 
   const projectionData = [
-    { period: "Week 1", revenue: results.revenue },
-    { period: "Week 2", revenue: results.revenue * 2 },
-    { period: "Week 3", revenue: results.revenue * 3 },
-    { period: "Week 4", revenue: results.revenue * 4 },
+    { period: "Week 1", revenue: weeklyRevenue },
+    { period: "Week 2", revenue: weeklyRevenue * 2 },
+    { period: "Week 3", revenue: weeklyRevenue * 3 },
+    { period: "Week 4", revenue: weeklyRevenue * 4 },
     { period: "Month 2", revenue: monthlyRevenue * 2 },
     { period: "Month 3", revenue: monthlyRevenue * 3 },
   ];

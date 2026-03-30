@@ -1,0 +1,111 @@
+{
+  "theme_and_archetype": {
+    "theme": "LIGHT",
+    "archetype": "Archetype 3 (Pastel & Soft) fused with Archetype 4 (Swiss & High-Contrast) tailored for SaaS Analytics",
+    "description": "A pristine, high-end SaaS dashboard utilizing a deep purple/blue primary color system. Emphasizes data clarity, soft tinted shadows, and premium typography. The design favors generous spacing and cardless or subtly rounded data containers to maximize legibility and professional aesthetic."
+  },
+  "typography": {
+    "fonts": {
+      "headings": "Manrope",
+      "body": "Inter",
+      "install_instructions": "Add to index.css: @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap'); Add to tailwind.config.js theme.extend.fontFamily: { manrope: ['Manrope', 'sans-serif'], inter: ['Inter', 'sans-serif'] }"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-manrope font-bold tracking-tight text-slate-900",
+      "h2": "text-2xl sm:text-3xl font-manrope font-semibold tracking-tight text-slate-800",
+      "h3": "text-xl font-manrope font-semibold text-slate-800",
+      "h4": "text-lg font-manrope font-medium text-slate-800",
+      "body": "text-sm sm:text-base font-inter text-slate-600 leading-relaxed",
+      "labels": "text-xs font-inter font-semibold uppercase tracking-[0.1em] text-slate-500",
+      "kpi_numbers": "text-4xl sm:text-5xl font-manrope font-bold tracking-tighter text-indigo-600"
+    }
+  },
+  "color_palette": {
+    "primary": {
+      "DEFAULT": "hsl(243, 75%, 59%)",
+      "foreground": "hsl(0, 0%, 100%)",
+      "hex": "#4F46E5",
+      "description": "Deep Indigo/Purple-Blue for CTAs, active states, and key charts."
+    },
+    "background": "hsl(240, 20%, 98%)",
+    "surface": {
+      "card": "hsl(0, 0%, 100%)",
+      "border": "hsl(240, 10%, 90%)"
+    },
+    "chart_colors": [
+      "hsl(243, 75%, 59%)",
+      "hsl(280, 65%, 60%)",
+      "hsl(199, 89%, 48%)",
+      "hsl(160, 60%, 45%)",
+      "hsl(340, 75%, 55%)"
+    ],
+    "css_variables_light": {
+      "--background": "240 20% 98%",
+      "--foreground": "222 47% 11%",
+      "--card": "0 0% 100%",
+      "--card-foreground": "222 47% 11%",
+      "--popover": "0 0% 100%",
+      "--popover-foreground": "222 47% 11%",
+      "--primary": "243 75% 59%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "240 10% 94%",
+      "--secondary-foreground": "222 47% 11%",
+      "--muted": "240 10% 94%",
+      "--muted-foreground": "215 16% 47%",
+      "--accent": "240 10% 94%",
+      "--accent-foreground": "222 47% 11%",
+      "--destructive": "0 84% 60%",
+      "--destructive-foreground": "0 0% 100%",
+      "--border": "240 10% 90%",
+      "--input": "240 10% 90%",
+      "--ring": "243 75% 59%",
+      "--radius": "0.75rem",
+      "--chart-1": "243 75% 59%",
+      "--chart-2": "280 65% 60%",
+      "--chart-3": "199 89% 48%",
+      "--chart-4": "160 60% 45%",
+      "--chart-5": "340 75% 55%"
+    }
+  },
+  "spacing_and_layout": {
+    "grid_system": "MODE B: THE CONTROL ROOM GRID. Use dense grids for data correlation. grid-cols-1 md:grid-cols-12. Main content span-8, side panels span-4.",
+    "container_padding": "Generous internal padding: p-6 or p-8 inside cards to let data breathe. Forms should use p-6.",
+    "shadows": "Soft, tinted shadows. Add to tailwind.config.js theme.extend.boxShadow: { 'soft': '0 8px 30px rgba(79, 70, 229, 0.04)', 'soft-md': '0 12px 40px rgba(79, 70, 229, 0.08)' }",
+    "border_radius": "Subtle roundness: rounded-xl (12px) for large containers/cards, rounded-lg (8px) for inner elements and buttons."
+  },
+  "components_and_visuals": {
+    "cards_and_surfaces": "Use flat white backgrounds (bg-white) with 'shadow-soft' and a delicate 1px border (border-slate-100). Do not overuse heavy borders. For active scenarios, use a 1px border of primary color.",
+    "charts": "Utilize Recharts. Tooltips must have rounded corners matching cards, utilizing the soft shadow. Chart grid lines should be extremely subtle (stroke-slate-100 or stroke-slate-200).",
+    "forms_inputs": "Use Shadcn inputs. Customize with focus:ring-2 focus:ring-primary focus:ring-offset-1. Multi-step form needs clear segmented progress indicators at the top.",
+    "buttons": "Primary: bg-primary text-white hover:bg-indigo-700 shadow-sm transition-all. Secondary: bg-white text-slate-700 border border-slate-200 hover:bg-slate-50.",
+    "client_conversation_mode": "When active, hide granular controls (like growth levers and cost breakdown inputs). Emphasize the Revenue Projections, Funnel, and KPI cards with larger typography and a highly simplified, distraction-free layout (e.g., removing the sidebar).",
+    "insight_engine": "Use alerts or small cards with an 'electric/neon' micro-theme twist (e.g., a subtle primary or chart-2 colored left-border) to highlight rule-based recommendations."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Interactive cards should lift slightly (-translate-y-0.5) and elevate shadow (shadow-soft to shadow-soft-md) via transition-all duration-300.",
+    "page_transitions": "Use Framer Motion to stagger the entrance of KPI cards and chart containers.",
+    "numbers": "KPI cards MUST use Framer Motion to animate numbers from 0 to their value on load and upon scenario calculation updates.",
+    "accessibility": "Ensure focus states are visible and maintain high contrast ratios for text."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1758518727888-ffa196002e59?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMHdvbWFuJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzc0ODk4NjMwfDA&ixlib=rb-4.1.0&q=85",
+        "category": "user_avatar",
+        "description": "User avatar for the application header or profile dropdown."
+      }
+    ],
+    "icons": "Use @phosphor-icons/react (Weight: Duotone or Regular) or lucide-react. Ensure all icons map to user intent clearly."
+  },
+  "instructions_to_main_agent": [
+    "1. DEPENDENCIES: Install `recharts`, `framer-motion`, `@phosphor-icons/react` or `lucide-react`, `clsx`, `tailwind-merge`.",
+    "2. CONFIGURATION: Apply the provided CSS variables to `/app/frontend/src/index.css`. Update `tailwind.config.js` with the custom fonts (Manrope, Inter), shadows ('soft', 'soft-md'), and colors.",
+    "3. LAYOUT: Build a highly responsive dashboard framework. Left sidebar for navigation and scenario switching, top header for Client Mode toggle, and main scrollable area for the calculator/results.",
+    "4. MULTI-STEP FORM: Create a wizard-like form component for Audience Size, Channel Selection, Frequency, CTR, CR, and AOV. Use sliders and number inputs. This should occupy a prominent card or sidebar space.",
+    "5. VISUALIZATIONS: Use `recharts` to build the Dynamic Funnel Visualization (Area/Composed chart), Revenue Projections (Bar/Line chart), and Cost Breakdown (Pie/Donut chart).",
+    "6. KPI CARDS: Implement a grid of top-level metrics (Total ROI, Revenue, Costs). Use Framer Motion to animate the values counting up.",
+    "7. SCENARIO ENGINE: State management is critical. Allow users to save their form inputs as 'Scenario A' and 'Scenario B' and view a Channel comparison or Scenario comparison chart.",
+    "8. CLIENT MODE: Implement a global toggle that drastically simplifies the UI layout. It should hide the input controls and only display the high-level, beautifully formatted charts and KPI results for presentation purposes.",
+    "9. TESTING: Ensure all interactive elements, tabs, forms, and chart containers have descriptive `data-testid` attributes."
+  ]
+}

@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -26,45 +26,193 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+# Define Models for Campaign Simulator
+class CampaignInputs(BaseModel):
+    audience_size: int
+    channel: str  # "Push", "Email", "SMS"
+    frequency: int  # per week
+    ctr: float  # percentage
+    conversion_rate: float  # percentage
+    aov: float  # Average Order Value in ₹
+
+class CampaignOutputs(BaseModel):
+    clicks: int
+    conversions: int
+    revenue: float
+    cost: float
+    roi: float
+
+class CampaignInsight(BaseModel):
+    type: str  # "warning", "success", "info"
+    message: str
+    priority: int
+
+class Scenario(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    inputs: CampaignInputs
+    outputs: CampaignOutputs
+    insights: List[CampaignInsight]
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ScenarioCreate(BaseModel):
+    name: str
+    inputs: CampaignInputs
+    outputs: CampaignOutputs
+    insights: List[CampaignInsight]
 
-# Add your routes to the router instead of directly to app
+
+# Calculation Logic
+def calculate_campaign_metrics(inputs: CampaignInputs):
+    # Calculate clicks
+    clicks = int(inputs.audience_size * (inputs.ctr / 100))
+    
+    # Calculate conversions
+    conversions = int(clicks * (inputs.conversion_rate / 100))
+    
+    # Calculate revenue
+    revenue = conversions * inputs.aov
+    
+    # Calculate cost based on channel
+    cost_per_message = {
+        "Push": 0.02,
+        "Email": 0.10,
+        "SMS": 0.25
+    }
+    cost = inputs.audience_size * cost_per_message.get(inputs.channel, 0.02) * inputs.frequency
+    
+    # Calculate ROI
+    roi = ((revenue - cost) / cost * 100) if cost > 0 else 0
+    
+    # Generate insights
+    insights = generate_insights(inputs, clicks, conversions, revenue, cost, roi)
+    
+    return CampaignOutputs(
+        clicks=clicks,
+        conversions=conversions,
+        revenue=round(revenue, 2),
+        cost=round(cost, 2),
+        roi=round(roi, 2)
+    ), insights
+
+def generate_insights(inputs: CampaignInputs, clicks: int, conversions: int, revenue: float, cost: float, roi: float) -> List[CampaignInsight]:
+    insights = []
+    
+    # Low Conversion Rate
+    if inputs.conversion_rate < 2:
+        insights.append(CampaignInsight(
+            type="warning",
+            message="Your biggest growth lever is improving conversion rate, not CTR.",
+            priority=1
+        ))
+    
+    # Low CTR
+    if inputs.ctr < 2:
+        insights.append(CampaignInsight(
+            type="warning",
+            message="Your campaign reach is underperforming — focus on improving click-through rates.",
+            priority=2
+        ))
+    
+    # High Frequency
+    if inputs.frequency > 5:
+        insights.append(CampaignInsight(
+            type="info",
+            message="Increasing frequency further may lead to diminishing returns and user fatigue.",
+            priority=3
+        ))
+    
+    # Revenue Opportunity
+    improved_cr_revenue = (clicks * ((inputs.conversion_rate + 0.5) / 100)) * inputs.aov
+    additional_revenue = improved_cr_revenue - revenue
+    if additional_revenue > 0:
+        insights.append(CampaignInsight(
+            type="success",
+            message=f"A small improvement in conversion rate could unlock +₹{round(additional_revenue):,} additional revenue.",
+            priority=4
+        ))
+    
+    # Cost Efficiency
+    if roi < 20 and cost > revenue * 0.5:
+        insights.append(CampaignInsight(
+            type="warning",
+            message="This campaign is cost-heavy with limited returns. Consider switching channels.",
+            priority=2
+        ))
+    
+    # Strong Performance
+    if roi > 100:
+        insights.append(CampaignInsight(
+            type="success",
+            message="This campaign is highly profitable. Consider scaling carefully.",
+            priority=1
+        ))
+    
+    # Sort by priority
+    insights.sort(key=lambda x: x.priority)
+    
+    # Return top 3 insights
+    return insights[:3]
+
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "RevLift API v1.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/calculate")
+async def calculate_campaign(inputs: CampaignInputs):
+    outputs, insights = calculate_campaign_metrics(inputs)
+    return {
+        "outputs": outputs,
+        "insights": insights
+    }
+
+@api_router.post("/scenarios", response_model=Scenario)
+async def create_scenario(scenario_data: ScenarioCreate):
+    scenario = Scenario(**scenario_data.model_dump())
     
     # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    doc = scenario.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.scenarios.insert_one(doc)
+    return scenario
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/scenarios", response_model=List[Scenario])
+async def get_scenarios():
+    scenarios = await db.scenarios.find({}, {"_id": 0}).to_list(1000)
     
     # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    for scenario in scenarios:
+        if isinstance(scenario['created_at'], str):
+            scenario['created_at'] = datetime.fromisoformat(scenario['created_at'])
     
-    return status_checks
+    return scenarios
+
+@api_router.get("/scenarios/{scenario_id}", response_model=Scenario)
+async def get_scenario(scenario_id: str):
+    scenario = await db.scenarios.find_one({"id": scenario_id}, {"_id": 0})
+    
+    if not scenario:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    
+    if isinstance(scenario['created_at'], str):
+        scenario['created_at'] = datetime.fromisoformat(scenario['created_at'])
+    
+    return scenario
+
+@api_router.delete("/scenarios/{scenario_id}")
+async def delete_scenario(scenario_id: str):
+    result = await db.scenarios.delete_one({"id": scenario_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    
+    return {"message": "Scenario deleted successfully"}
+
 
 # Include the router in the main app
 app.include_router(api_router)

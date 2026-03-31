@@ -122,34 +122,34 @@ const Dashboard = () => {
   } : null;
 
   return (
-    <div className=\"min-h-screen bg-background\">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className=\"bg-white border-b border-slate-200 sticky top-0 z-50 shadow-soft\">
-        <div className=\"max-w-[1800px] mx-auto px-6 py-4\">
-          <div className=\"flex items-center justify-between\">
-            <div className=\"flex items-center gap-3\">
-              <div className=\"w-10 h-10 bg-primary rounded-lg flex items-center justify-center\">
-                <BarChart3 className=\"w-6 h-6 text-white\" />
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-soft">
+        <div className="max-w-[1800px] mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                <BarChart3 className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className=\"text-2xl font-manrope font-bold text-slate-900\">
+                <h1 className="text-2xl font-manrope font-bold text-slate-900">
                   RevLift Simulator
                 </h1>
-                <p className=\"text-xs text-slate-500 font-inter\">
+                <p className="text-xs text-slate-500 font-inter">
                   Campaign ROI Decision Workspace
                 </p>
               </div>
             </div>
-            <div className=\"flex items-center gap-4\">
+            <div className="flex items-center gap-4">
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setShowAssumptions(!showAssumptions)}
-                      className=\"flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition-colors\"
+                      className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition-colors"
                     >
-                      <Info className=\"w-4 h-4\" />
-                      <span className=\"hidden sm:inline\">Assumptions</span>
+                      <Info className="w-4 h-4" />
+                      <span className="hidden sm:inline">Assumptions</span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -158,15 +158,15 @@ const Dashboard = () => {
                 </Tooltip>
               </TooltipProvider>
               
-              <div className=\"flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-lg border border-slate-200\">
-                <Label htmlFor=\"client-mode\" className=\"text-sm font-inter font-medium text-slate-700\">
+              <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-lg border border-slate-200">
+                <Label htmlFor="client-mode" className="text-sm font-inter font-medium text-slate-700">
                   Client Mode
                 </Label>
                 <Switch
-                  id=\"client-mode\"
+                  id="client-mode"
                   checked={clientMode}
                   onCheckedChange={setClientMode}
-                  data-testid=\"client-mode-toggle\"
+                  data-testid="client-mode-toggle"
                 />
               </div>
             </div>
@@ -179,16 +179,16 @@ const Dashboard = () => {
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
-          className=\"bg-amber-50 border-b border-amber-200\"
+          className="bg-amber-50 border-b border-amber-200"
         >
-          <div className=\"max-w-[1800px] mx-auto px-6 py-4\">
-            <div className=\"flex items-start gap-3\">
-              <AlertCircle className=\"w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5\" />
-              <div className=\"flex-1\">
-                <h3 className=\"text-sm font-semibold text-amber-900 mb-1\">
+          <div className="max-w-[1800px] mx-auto px-6 py-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h3 className="text-sm font-semibold text-amber-900 mb-1">
                   About these projections
                 </h3>
-                <p className=\"text-sm text-amber-800 leading-relaxed\">
+                <p className="text-sm text-amber-800 leading-relaxed">
                   Results are based on assumed CTR, conversion rates, and campaign frequency. 
                   Actual performance may vary depending on execution, targeting, creative quality, and external factors. 
                   Use these estimates as guidelines for strategic planning, not guaranteed outcomes.
@@ -196,7 +196,7 @@ const Dashboard = () => {
               </div>
               <button
                 onClick={() => setShowAssumptions(false)}
-                className=\"text-amber-600 hover:text-amber-900 text-sm font-medium\"
+                className="text-amber-600 hover:text-amber-900 text-sm font-medium"
               >
                 Dismiss
               </button>
@@ -206,11 +206,11 @@ const Dashboard = () => {
       )}
 
       {/* Main Content - 3 Zone Layout */}
-      <div className=\"max-w-[1800px] mx-auto px-6 py-8\">
+      <div className="max-w-[1800px] mx-auto px-6 py-8">
         {!clientMode ? (
-          <div className=\"grid grid-cols-1 lg:grid-cols-12 gap-6\">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Zone 1: Input Panel (LEFT) */}
-            <div className=\"lg:col-span-3\">
+            <div className="lg:col-span-3">
               <CampaignInputPanel
                 inputs={currentInputs}
                 onInputChange={handleInputChange}
@@ -224,7 +224,7 @@ const Dashboard = () => {
             </div>
 
             {/* Zone 2: Live Impact Panel (CENTER) - Most Important */}
-            <div className=\"lg:col-span-5\">
+            <div className="lg:col-span-5">
               <LiveImpactPanel
                 metrics={metrics}
                 inputs={currentInputs}
@@ -234,7 +234,7 @@ const Dashboard = () => {
             </div>
 
             {/* Zone 3: Decision Panel (RIGHT) */}
-            <div className=\"lg:col-span-4\">
+            <div className="lg:col-span-4">
               <DecisionPanel
                 metrics={metrics}
                 insights={insights}
